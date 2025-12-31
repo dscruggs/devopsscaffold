@@ -1,39 +1,22 @@
-# This Makefile will:
-# - setup a python environment
-# - install requirements
-# - lint and test code
-# - clean up the venv
-# Configured to work for a linux environment
+.PHONY: install lint format typecheck test check clean
 
+install:
+	uv sync
 
-# variables
+lint:
+	uv run ruff check .
 
-VENV_NAME = .venv
+format:
+	uv run ruff format .
 
-
-# targets
-
-setup:
-	python -m venv $(VENV_NAME)
-
-source:
-	. $(VENV_NAME)/bin/activate
-
-install: requirements.txt
-	python -m pip install --upgrade pip &&\
-		python -m pip install -r requirements.txt
-
-lint-force:
-	python -m black . --exclude $(VENV_NAME)
-
-lint-check:
-	python -m black --check . --exclude $(VENV_NAME)
-	python -m flake8 . --exclude $(VENV_NAME)
-	python -m pylint --disable=R,C,pointless-string-statement *.py --ignore=$(VENV_NAME)
+typecheck:
+	uv run ty check
 
 test:
-	python -m coverage run -m pytest -vv ./tests
+	uv run pytest --cov
+
+check: lint typecheck test
 
 clean:
-	rm -rf __pycache__
-	rm -rf $(VENV_NAME)
+	rm -rf .pytest_cache .ruff_cache .coverage htmlcov
+	find . -type d -name __pycache__ -exec rm -rf {} +
